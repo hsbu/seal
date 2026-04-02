@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SEAL — Leave Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #0a0a0b;
+    --bg2:       #111113;
+    --bg3:       #18181c;
+    --bg4:       #1f1f25;
+    --border:    #2a2a32;
+    --border2:   #3a3a45;
+    --amber:     #f0a500;
+    --amber2:    #ffc333;
+    --amber-dim: rgba(240,165,0,0.12);
+    --amber-glow:rgba(240,165,0,0.06);
+    --red:       #e05252;
+    --green:     #4caf7d;
+    --blue:      #5b8fff;
+    --text:      #d4d4dc;
+    --text2:     #8888a0;
+    --text3:     #55556a;
+    --mono:      'IBM Plex Mono', monospace;
+    --sans:      'IBM Plex Sans', sans-serif;
+    --r:         6px;
+    --r2:        10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: relative;
+  }
+
+  .sidebar::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 1px; height: 100%;
+    background: linear-gradient(180deg, transparent, var(--amber) 40%, var(--amber) 60%, transparent);
+    opacity: 0.3;
+  }
+
+  .logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-mark {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--amber);
+    letter-spacing: 0.12em;
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--text3);
+    margin-top: 5px;
+    text-transform: uppercase;
+  }
+
+  .nav {
+    flex: 1;
+    padding: 16px 0;
+  }
+
+  .nav-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 0 24px;
+    margin: 16px 0 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.15s;
+    position: relative;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--amber);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .nav-item:hover { color: var(--text); background: var(--amber-glow); }
+  .nav-item.active { color: var(--amber); background: var(--amber-dim); }
+  .nav-item.active::before { opacity: 1; }
+
+  .nav-icon {
+    font-size: 15px;
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .status-connected {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text2);
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text3);
+    flex-shrink: 0;
+  }
+
+  .status-dot.online { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+  .status-user {
+    margin-top: 8px;
+    color: var(--amber);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-logout {
+    margin-top: 10px;
+    width: 100%;
+    padding: 7px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: var(--r);
+    transition: all 0.15s;
+  }
+
+  .btn-logout:hover { border-color: var(--red); color: var(--red); background: rgba(224,82,82,0.06); }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .topbar {
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg2);
+    flex-shrink: 0;
+  }
+
+  .page-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--text2);
+    text-transform: uppercase;
+  }
+
+  .page-title span { color: var(--amber); }
+
+  .token-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  .token-badge.has-token {
+    border-color: rgba(76,175,125,0.4);
+    color: var(--green);
+    background: rgba(76,175,125,0.07);
+  }
+
+  /* ── CONTENT ── */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 32px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── CARDS / SECTIONS ── */
+  .section-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .section-grid.single { grid-template-columns: 1fr; }
+  .section-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--border2); }
+
+  .card-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg3);
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text2);
+  }
+
+  .method-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .method-get  { background: rgba(91,143,255,0.15); color: var(--blue); border: 1px solid rgba(91,143,255,0.3); }
+  .method-post { background: rgba(76,175,125,0.15); color: var(--green); border: 1px solid rgba(76,175,125,0.3); }
+  .method-patch { background: rgba(240,165,0,0.15); color: var(--amber); border: 1px solid rgba(240,165,0,0.3); }
+
+  .card-body { padding: 20px; }
+
+  /* ── FORMS ── */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px var(--amber-dim);
+  }
+
+  input[type="file"] {
+    padding: 7px 10px;
+    color: var(--text2);
+    cursor: pointer;
+  }
+
+  input[type="file"]::-webkit-file-upload-button {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text2);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    margin-right: 10px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+
+  select { cursor: pointer; }
+  select option { background: var(--bg3); }
+
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border: none;
+    border-radius: var(--r);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    background: var(--amber);
+    color: #0a0a0b;
+  }
+
+  .btn-primary:hover {
+    background: var(--amber2);
+    box-shadow: 0 4px 16px rgba(240,165,0,0.3);
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  .btn-ghost:hover { border-color: var(--amber); color: var(--amber); background: var(--amber-dim); }
+
+  .btn-danger {
+    background: transparent;
+    border: 1px solid rgba(224,82,82,0.4);
+    color: var(--red);
+  }
+
+  .btn-danger:hover { background: rgba(224,82,82,0.1); border-color: var(--red); }
+
+  .btn-success {
+    background: transparent;
+    border: 1px solid rgba(76,175,125,0.4);
+    color: var(--green);
+  }
+
+  .btn-success:hover { background: rgba(76,175,125,0.1); border-color: var(--green); }
+
+  .btn-blue {
+    background: transparent;
+    border: 1px solid rgba(91,143,255,0.4);
+    color: var(--blue);
+  }
+
+  .btn-blue:hover { background: rgba(91,143,255,0.1); border-color: var(--blue); }
+
+  .btn-sm {
+    padding: 5px 12px;
+    font-size: 10px;
+    width: auto;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .btn-row .btn { flex: 1; }
+
+  /* ── RESPONSE PANEL ── */
+  .response-panel {
+    margin-top: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+
+  .response-header {
+    padding: 8px 14px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .response-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .response-status {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  .status-ok   { background: rgba(76,175,125,0.15); color: var(--green); }
+  .status-err  { background: rgba(224,82,82,0.15);  color: var(--red);   }
+  .status-idle { background: var(--bg4); color: var(--text3); }
+
+  .response-body {
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--text2);
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 260px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  thead th {
+    background: var(--bg3);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text3);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg3); }
+
+  tbody td {
+    padding: 10px 14px;
+    color: var(--text2);
+    vertical-align: middle;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .pill-pending  { background: rgba(240,165,0,0.15);  color: var(--amber); border: 1px solid rgba(240,165,0,0.3); }
+  .pill-approved { background: rgba(76,175,125,0.15); color: var(--green); border: 1px solid rgba(76,175,125,0.3); }
+  .pill-rejected { background: rgba(224,82,82,0.15);  color: var(--red);   border: 1px solid rgba(224,82,82,0.3); }
+
+  .id-cell {
+    color: var(--text3);
+    font-size: 10px;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .id-cell:hover { color: var(--amber); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  /* ── INLINE FIELDS ── */
+  .inline-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .inline-row .field { flex: 1; margin-bottom: 0; }
+
+  /* ── LOADER ── */
+  .loading {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--amber);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── SECTION HEADER ── */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-head h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .section-head .accent-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border2), transparent);
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ── ANIMATIONS ── */
+  .tab-panel.active {
+    animation: fadeUp 0.2s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    animation: fadeUp 0.25s ease both;
+  }
+
+  /* ── TOAST ── */
+  .toast-wrap {
+    position: fixed;
+    top: 20px; right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 1000;
+  }
+
+  .toast {
+    padding: 10px 16px;
+    border-radius: var(--r);
+    font-family: var(--mono);
+    font-size: 11px;
+    border: 1px solid;
+    animation: slideIn 0.2s ease both;
+    min-width: 200px;
+  }
+
+  .toast-success { background: rgba(76,175,125,0.12); border-color: rgba(76,175,125,0.4); color: var(--green); }
+  .toast-error   { background: rgba(224,82,82,0.12);  border-color: rgba(224,82,82,0.4);  color: var(--red);   }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">SEAL</div>
+    <div class="logo-sub">Leave Management System</div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-label">Navigation</div>
+    <button class="nav-item active" data-tab="auth" onclick="switchTab('auth')">
+      <span class="nav-icon">⬡</span> Authentication
+    </button>
+    <button class="nav-item" data-tab="leaves" onclick="switchTab('leaves')">
+      <span class="nav-icon">◈</span> My Leaves
+    </button>
+    <button class="nav-item" data-tab="admin" onclick="switchTab('admin')">
+      <span class="nav-icon">◆</span> Admin Panel
+    </button>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-connected">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText" style="font-size:10px">Not authenticated</span>
+    </div>
+    <div class="status-user" id="statusUser" style="display:none"></div>
+    <button class="btn-logout" id="logoutBtn" style="display:none" onclick="logout()">
+      ⬡ Sign Out
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle"><span>◈</span> Authentication</div>
+    <div class="token-badge" id="tokenBadge">No Token</div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── AUTH TAB ── -->
+    <div class="tab-panel active" id="tab-auth">
+      <div class="section-grid">
+
+        <!-- Register -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Register</span>
+            <span class="method-badge method-post">POST</span>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label>Full Name</label>
+              <input type="text" id="reg-name" placeholder="John Doe" />
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" id="reg-email" placeholder="john@example.com" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" id="reg-password" placeholder="min 6 characters" />
+            </div>
+            <button class="btn btn-primary" onclick="doRegister()">↗ Register Account</button>
+            <div class="response-panel">
+              <div class="response-header">
+                <span class="response-label">Response</span>
+                <span class="response-status status-idle" id="reg-status">—</span>
+              </div>
+              <div class="response-body" id="reg-res">Waiting for request...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Login -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Login</span>
+            <span class="method-badge method-post">POST</span>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label>Email</label>
+              <input type="email" id="login-email" placeholder="admin@example.com" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" id="login-password" placeholder="your password" />
+            </div>
+            <button class="btn btn-primary" onclick="doLogin()" style="margin-bottom:12px">↗ Sign In</button>
+            <button class="btn btn-blue" onclick="doGoogleRedirect()">⬡ Continue with Google</button>
+            <div class="response-panel">
+              <div class="response-header">
+                <span class="response-label">Response</span>
+                <span class="response-status status-idle" id="login-status">—</span>
+              </div>
+              <div class="response-body" id="login-res">Waiting for request...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MY LEAVES TAB ── -->
+    <div class="tab-panel" id="tab-leaves">
+
+      <!-- Submit Leave -->
+      <div class="section-head">
+        <h2>Submit Leave</h2>
+        <div class="accent-line"></div>
+        <span class="method-badge method-post">POST /leaves</span>
+      </div>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-body">
+          <div class="form-row">
+            <div class="field">
+              <label>Start Date</label>
+              <input type="date" id="leave-start" />
+            </div>
+            <div class="field">
+              <label>End Date</label>
+              <input type="date" id="leave-end" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Reason</label>
+            <textarea id="leave-reason" placeholder="Describe the reason for your leave..."></textarea>
+          </div>
+          <div class="field">
+            <label>Attachment (optional — jpg, png, pdf — max 5MB)</label>
+            <input type="file" id="leave-file" accept=".jpg,.jpeg,.png,.pdf" />
+          </div>
+          <div class="btn-row" style="margin-top:4px">
+            <button class="btn btn-primary" onclick="doSubmitLeave()">↗ Submit Request</button>
+          </div>
+          <div class="response-panel">
+            <div class="response-header">
+              <span class="response-label">Response</span>
+              <span class="response-status status-idle" id="submit-status">—</span>
+            </div>
+            <div class="response-body" id="submit-res">Waiting for request...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- List Leaves -->
+      <div class="section-head">
+        <h2>My Leave Requests</h2>
+        <div class="accent-line"></div>
+        <span class="method-badge method-get">GET /leaves</span>
+      </div>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-body">
+          <div class="btn-row" style="margin-bottom:16px">
+            <button class="btn btn-ghost" onclick="doListLeaves()">↻ Refresh List</button>
+          </div>
+          <div class="table-wrap" id="leaves-table-wrap">
+            <div class="empty-state">Click "Refresh List" to load your leave requests.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Get by ID -->
+      <div class="section-head">
+        <h2>Get Leave by ID</h2>
+        <div class="accent-line"></div>
+        <span class="method-badge method-get">GET /leaves/:id</span>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="inline-row">
+            <div class="field">
+              <label>Leave ID</label>
+              <input type="text" id="get-leave-id" placeholder="paste UUID here" />
+            </div>
+            <button class="btn btn-ghost btn-sm" style="margin-bottom:0;white-space:nowrap" onclick="doGetLeave()">→ Fetch</button>
+          </div>
+          <div class="response-panel">
+            <div class="response-header">
+              <span class="response-label">Response</span>
+              <span class="response-status status-idle" id="get-leave-status">—</span>
+            </div>
+            <div class="response-body" id="get-leave-res">Waiting for request...</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── ADMIN TAB ── -->
+    <div class="tab-panel" id="tab-admin">
+
+      <!-- List All -->
+      <div class="section-head">
+        <h2>All Leave Requests</h2>
+        <div class="accent-line"></div>
+        <span class="method-badge method-get">GET /admin/leaves</span>
+      </div>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-body">
+          <div class="form-row" style="margin-bottom:14px">
+            <div class="field" style="margin-bottom:0">
+              <label>Filter by Status</label>
+              <select id="admin-filter-status">
+                <option value="">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>Filter by User ID</label>
+              <input type="text" id="admin-filter-user" placeholder="optional user UUID" />
+            </div>
+          </div>
+          <button class="btn btn-ghost" style="margin-bottom:16px" onclick="doAdminList()">↻ Fetch All</button>
+          <div class="table-wrap" id="admin-table-wrap">
+            <div class="empty-state">Click "Fetch All" to load leave requests.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Get by ID -->
+      <div class="section-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Get Leave by ID</span>
+            <span class="method-badge method-get">GET</span>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label>Leave ID</label>
+              <input type="text" id="admin-get-id" placeholder="paste UUID here" />
+            </div>
+            <button class="btn btn-ghost" onclick="doAdminGet()">→ Fetch</button>
+            <div class="response-panel">
+              <div class="response-header">
+                <span class="response-label">Response</span>
+                <span class="response-status status-idle" id="admin-get-status">—</span>
+              </div>
+              <div class="response-body" id="admin-get-res">Waiting for request...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Update Status -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Approve / Reject</span>
+            <span class="method-badge method-patch">PATCH</span>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label>Leave ID</label>
+              <input type="text" id="admin-update-id" placeholder="paste UUID here" />
+            </div>
+            <div class="btn-row" style="margin-bottom:4px">
+              <button class="btn btn-success" onclick="doAdminUpdate('approved')">✓ Approve</button>
+              <button class="btn btn-danger" onclick="doAdminUpdate('rejected')">✕ Reject</button>
+            </div>
+            <div class="response-panel">
+              <div class="response-header">
+                <span class="response-label">Response</span>
+                <span class="response-status status-idle" id="admin-update-status">—</span>
+              </div>
+              <div class="response-body" id="admin-update-res">Waiting for request...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const BASE = 'http://localhost:3333/api'
+let authToken = localStorage.getItem('seal_token') || null
+let authUser  = JSON.parse(localStorage.getItem('seal_user') || 'null')
+
+// ── INIT ──────────────────────────────────────────────
+updateAuthUI()
+
+function updateAuthUI() {
+  const dot  = document.getElementById('statusDot')
+  const text = document.getElementById('statusText')
+  const user = document.getElementById('statusUser')
+  const btn  = document.getElementById('logoutBtn')
+  const badge = document.getElementById('tokenBadge')
+
+  if (authToken) {
+    dot.classList.add('online')
+    text.textContent = 'Authenticated'
+    user.style.display = 'block'
+    user.textContent = authUser?.email || 'Unknown user'
+    btn.style.display = 'block'
+    badge.className = 'token-badge has-token'
+    badge.textContent = '● Token Active'
+  } else {
+    dot.classList.remove('online')
+    text.textContent = 'Not authenticated'
+    user.style.display = 'none'
+    btn.style.display = 'none'
+    badge.className = 'token-badge'
+    badge.textContent = 'No Token'
+  }
+}
+
+function logout() {
+  authToken = null
+  authUser  = null
+  localStorage.removeItem('seal_token')
+  localStorage.removeItem('seal_user')
+  updateAuthUI()
+  toast('Signed out', 'success')
+}
+
+// ── NAV ───────────────────────────────────────────────
+const pageTitles = {
+  auth:   '<span>⬡</span> Authentication',
+  leaves: '<span>◈</span> My Leaves',
+  admin:  '<span>◆</span> Admin Panel',
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'))
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'))
+  document.getElementById('tab-' + tab).classList.add('active')
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active')
+  document.getElementById('pageTitle').innerHTML = pageTitles[tab]
+}
+
+// ── HELPERS ───────────────────────────────────────────
+function headers(isForm = false) {
+  const h = {}
+  if (!isForm) h['Content-Type'] = 'application/json'
+  if (authToken) h['Authorization'] = 'Bearer ' + authToken
+  return h
+}
+
+async function req(method, path, body, isForm = false) {
+  const opts = { method, headers: headers(isForm) }
+  if (body) opts.body = isForm ? body : JSON.stringify(body)
+  const r = await fetch(BASE + path, opts)
+  let data
+  try { data = await r.json() } catch { data = { raw: await r.text() } }
+  return { status: r.status, data }
+}
+
+function setRes(elId, statusId, status, data) {
+  const el = document.getElementById(elId)
+  const st = document.getElementById(statusId)
+  el.textContent = JSON.stringify(data, null, 2)
+  const ok = status >= 200 && status < 300
+  st.textContent = status
+  st.className = 'response-status ' + (ok ? 'status-ok' : 'status-err')
+}
+
+function toast(msg, type = 'success') {
+  const wrap = document.getElementById('toastWrap')
+  const t = document.createElement('div')
+  t.className = `toast toast-${type}`
+  t.textContent = msg
+  wrap.appendChild(t)
+  setTimeout(() => t.remove(), 3000)
+}
+
+function statusPill(s) {
+  return `<span class="pill pill-${s}">${s}</span>`
+}
+
+function shortId(id) {
+  return id ? id.slice(0, 8) + '…' : '—'
+}
+
+function copyId(id) {
+  navigator.clipboard.writeText(id).then(() => toast('ID copied', 'success'))
+}
+
+// ── AUTH ──────────────────────────────────────────────
+async function doRegister() {
+  const name     = document.getElementById('reg-name').value.trim()
+  const email    = document.getElementById('reg-email').value.trim()
+  const password = document.getElementById('reg-password').value
+  if (!name || !email || !password) { toast('Fill all fields', 'error'); return }
+  const { status, data } = await req('POST', '/auth/register', { name, email, password })
+  setRes('reg-res', 'reg-status', status, data)
+  if (status === 201) toast('Account created!', 'success')
+  else toast(data.message || 'Error', 'error')
+}
+
+async function doLogin() {
+  const email    = document.getElementById('login-email').value.trim()
+  const password = document.getElementById('login-password').value
+  if (!email || !password) { toast('Fill all fields', 'error'); return }
+  const { status, data } = await req('POST', '/auth/login', { email, password })
+  setRes('login-res', 'login-status', status, data)
+  if (status === 200 && data.token) {
+    authToken = data.token
+    authUser  = data.user
+    localStorage.setItem('seal_token', authToken)
+    localStorage.setItem('seal_user', JSON.stringify(authUser))
+    updateAuthUI()
+    toast('Signed in!', 'success')
+  } else {
+    toast(data.message || 'Login failed', 'error')
+  }
+}
+
+function doGoogleRedirect() {
+  window.location.href = BASE + '/auth/google'
+}
+
+// ── MY LEAVES ─────────────────────────────────────────
+async function doSubmitLeave() {
+  if (!authToken) { toast('Login first', 'error'); return }
+  const start  = document.getElementById('leave-start').value
+  const end    = document.getElementById('leave-end').value
+  const reason = document.getElementById('leave-reason').value.trim()
+  const file   = document.getElementById('leave-file').files[0]
+  if (!start || !end || !reason) { toast('Fill all required fields', 'error'); return }
+
+  let body, isForm = false
+  if (file) {
+    isForm = true
+    body = new FormData()
+    body.append('start_date', start)
+    body.append('end_date', end)
+    body.append('reason', reason)
+    body.append('attachment', file)
+  } else {
+    body = { start_date: start, end_date: end, reason }
+  }
+
+  const { status, data } = await req('POST', '/leaves', body, isForm)
+  setRes('submit-res', 'submit-status', status, data)
+  if (status === 201) { toast('Leave submitted!', 'success'); doListLeaves() }
+  else toast(data.message || 'Error', 'error')
+}
+
+async function doListLeaves() {
+  if (!authToken) { toast('Login first', 'error'); return }
+  const { status, data } = await req('GET', '/leaves')
+  const wrap = document.getElementById('leaves-table-wrap')
+  if (status === 200 && data.leaves) {
+    const leaves = data.leaves
+    if (!leaves.length) { wrap.innerHTML = '<div class="empty-state">No leave requests found.</div>'; return }
+    wrap.innerHTML = renderLeavesTable(leaves, false)
+  } else {
+    wrap.innerHTML = `<div class="empty-state" style="color:var(--red)">${data.message || 'Error ' + status}</div>`
+  }
+}
+
+async function doGetLeave() {
+  if (!authToken) { toast('Login first', 'error'); return }
+  const id = document.getElementById('get-leave-id').value.trim()
+  if (!id) { toast('Enter an ID', 'error'); return }
+  const { status, data } = await req('GET', '/leaves/' + id)
+  setRes('get-leave-res', 'get-leave-status', status, data)
+}
+
+// ── ADMIN ─────────────────────────────────────────────
+async function doAdminList() {
+  if (!authToken) { toast('Login first', 'error'); return }
+  const status = document.getElementById('admin-filter-status').value
+  const userId = document.getElementById('admin-filter-user').value.trim()
+  let qs = []
+  if (status) qs.push('status=' + status)
+  if (userId) qs.push('user_id=' + userId)
+  const path = '/admin/leaves' + (qs.length ? '?' + qs.join('&') : '')
+  const { status: httpStatus, data } = await req('GET', path)
+  const wrap = document.getElementById('admin-table-wrap')
+  if (httpStatus === 200 && data.leaves) {
+    const leaves = data.leaves
+    if (!leaves.length) { wrap.innerHTML = '<div class="empty-state">No leave requests found.</div>'; return }
+    wrap.innerHTML = renderLeavesTable(leaves, true)
+  } else {
+    wrap.innerHTML = `<div class="empty-state" style="color:var(--red)">${data.message || 'Error ' + httpStatus}</div>`
+  }
+}
+
+async function doAdminGet() {
+  if (!authToken) { toast('Login first', 'error'); return }
+  const id = document.getElementById('admin-get-id').value.trim()
+  if (!id) { toast('Enter an ID', 'error'); return }
+  const { status, data } = await req('GET', '/admin/leaves/' + id)
+  setRes('admin-get-res', 'admin-get-status', status, data)
+}
+
+async function doAdminUpdate(newStatus) {
+  if (!authToken) { toast('Login first', 'error'); return }
+  const id = document.getElementById('admin-update-id').value.trim()
+  if (!id) { toast('Enter an ID', 'error'); return }
+  const { status, data } = await req('PATCH', '/admin/leaves/' + id, { status: newStatus })
+  setRes('admin-update-res', 'admin-update-status', status, data)
+  if (status === 200) { toast(`Leave ${newStatus}`, 'success'); doAdminList() }
+  else toast(data.message || 'Error', 'error')
+}
+
+// ── TABLE RENDERER ────────────────────────────────────
+function renderLeavesTable(leaves, isAdmin) {
+  const rows = leaves.map(l => {
+    const start = l.startDate ? l.startDate.slice(0, 10) : (l.start_date ? l.start_date.slice(0, 10) : '—')
+    const end   = l.endDate   ? l.endDate.slice(0, 10)   : (l.end_date   ? l.end_date.slice(0, 10)   : '—')
+    const id    = l.id || '—'
+    const userCol = isAdmin ? `<td class="id-cell" onclick="copyId('${l.userId || ''}')" title="${l.userId || ''}">${shortId(l.userId)}</td>` : ''
+    const actionCol = isAdmin ? `
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm btn-success" onclick="quickApprove('${id}')">✓</button>
+          <button class="btn btn-sm btn-danger"  onclick="quickReject('${id}')">✕</button>
+        </div>
+      </td>` : ''
+    return `<tr>
+      <td class="id-cell" onclick="copyId('${id}')" title="${id}">${shortId(id)}</td>
+      ${userCol}
+      <td>${start}</td>
+      <td>${end}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.reason || '—'}</td>
+      <td>${statusPill(l.status || 'pending')}</td>
+      ${actionCol}
+    </tr>`
+  }).join('')
+
+  const userTh = isAdmin ? '<th>User ID</th>' : ''
+  const actionTh = isAdmin ? '<th>Actions</th>' : ''
+
+  return `<table>
+    <thead><tr>
+      <th>ID</th>${userTh}<th>Start</th><th>End</th><th>Reason</th><th>Status</th>${actionTh}
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`
+}
+
+async function quickApprove(id) {
+  document.getElementById('admin-update-id').value = id
+  await doAdminUpdate('approved')
+}
+
+async function quickReject(id) {
+  document.getElementById('admin-update-id').value = id
+  await doAdminUpdate('rejected')
+}
+</script>
+</body>
+</html>

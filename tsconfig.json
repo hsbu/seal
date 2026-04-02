@@ -1,0 +1,37 @@
+{
+  "extends": "adonis-preset-ts/tsconfig.json",
+  "include": [
+    "**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "build"
+  ],
+  "compilerOptions": {
+    "outDir": "build",
+    "rootDir": "./",
+    "baseUrl": "./",
+    "sourceMap": true,
+    "types": [
+      "@adonisjs/core/build/adonis-typings",
+      "@adonisjs/repl/build/adonis-typings",
+      "@adonisjs/lucid/build/adonis-typings",
+      "@adonisjs/auth/build/adonis-typings",
+      "@adonisjs/ally/build/adonis-typings"
+    ],
+    "paths": {
+      "App/*": [
+        "./app/*"
+      ],
+      "Config/*": [
+        "./config/*"
+      ],
+      "Contracts/*": [
+        "./contracts/*"
+      ],
+      "Database/*": [
+        "./database/*"
+      ]
+    }
+  }
+}
